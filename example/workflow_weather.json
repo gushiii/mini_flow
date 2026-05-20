@@ -1,0 +1,69 @@
+{
+  "id": "expression_driven_switch_pipeline_2026",
+  "nodes": [
+    {
+      "id": "node_1_get_weather",
+      "node_type": "HTTP_CALL",
+      "properties": {
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "method": "GET",
+        "params": {
+          "latitude": 22.25,
+          "longitude": 114.16,
+          "current": "temperature_2m,relative_humidity_2m"
+        },
+        "output_var": "weather_raw"
+      }
+    },
+    {
+      "id": "node_2_temp_gate",
+      "node_type": "SWITCH",
+      "properties": {
+        "condition": "weather_raw.current.temperature_2m < 38.0"
+      }
+    },
+    {
+      "id": "node_3_format_warning",
+      "node_type": "CEL_SCRIPT",
+      "properties": {
+        "script": "'[⚠️天气预警] 香港当前气温为 ' + string(weather_raw.current.temperature_2m) + 'C，小于触发线，天气偏凉，此邮件由流引擎自动通过 SMTP 网关投递！'",
+        "output_var": "warning_text"
+      }
+    },
+    {
+      "id": "node_4_write_warning_file",
+      "node_type": "FILE_WRITE",
+      "properties": {
+        "file_path": "weather_warning_report.txt",
+        "input_var": "warning_text"
+      }
+    },
+    {
+      "id": "node_5_send_warning_email",
+      "node_type": "EMAIL_SEND",
+      "properties": {
+        "smtp_server": "替换为你的邮件服务商：网易填 smtp.163.com / Gmail 填 smtp.gmail.com",
+        "from": "替换为你的真实发件邮箱",
+        "password": "替换为你的邮件密码或SMTP专用授权码",
+        "to": "替换为接收邮件的邮箱",
+        "subject": "🚨 来自 流程引擎的天气预警信",
+        "body": "warning_text"
+      }
+    },
+    {
+      "id": "node_6_format_warm",
+      "node_type": "CEL_SCRIPT",
+      "properties": {
+        "script": "'[☀️日常提示] 香港当前气温 ' + string(weather_raw.current.temperature_2m) + 'C，温暖舒适。'",
+        "output_var": "warm_text"
+      }
+    }
+  ],
+  "edges": [
+    { "source": "node_1_get_weather", "target": "node_2_temp_gate", "source_handle": null },
+    { "source": "node_2_temp_gate", "target": "node_3_format_warning", "source_handle": "true" },
+    { "source": "node_3_format_warning", "target": "node_4_write_warning_file", "source_handle": null },
+    { "source": "node_4_write_warning_file", "target": "node_5_send_warning_email", "source_handle": null },
+    { "source": "node_2_temp_gate", "target": "node_6_format_warm", "source_handle": "false" }
+  ]
+}

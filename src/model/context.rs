@@ -1,0 +1,7 @@
+use serde_json::Value;
+use std::collections::HashMap;
+
+#[derive(Clone, Debug, Default)]
+pub struct WorkflowContext {
+    pub variables: HashMap<String, Value>,
+}
