@@ -1,2 +1,7 @@
 /target
 .env
+Cargo.lock
+workflow_weather_alert.json
+workflow_test_dead_loop.json
+weather_warning_report.txt
+mini_flow_durable.db
